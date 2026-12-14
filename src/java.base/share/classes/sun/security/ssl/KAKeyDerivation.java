@@ -50,7 +50,7 @@ import sun.security.action.GetPropertyAction;
 public class KAKeyDerivation implements SSLKeyDerivation {
 
     // Algorithm used to derive TLS 1.3 shared secrets
-    private static final String t13KeyDerivationAlgorithm = 
+    private static final String t13KeyDerivationAlgorithm =
         GetPropertyAction.privilegedGetProperty("jdk.tls.t13KeyDerivationAlgorithm", "Generic");
     private final String algorithmName;
     private final HandshakeContext context;
