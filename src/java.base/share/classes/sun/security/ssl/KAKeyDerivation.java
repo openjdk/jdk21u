@@ -33,17 +33,16 @@ import javax.crypto.SecretKey;
 import javax.crypto.spec.SecretKeySpec;
 import javax.net.ssl.SSLHandshakeException;
 import java.io.IOException;
-import java.security.AccessController;
 import java.security.GeneralSecurityException;
 import java.security.InvalidKeyException;
 import java.security.KeyFactory;
 import java.security.PrivateKey;
-import java.security.PrivilegedAction;
 import java.security.Provider;
 import java.security.PublicKey;
 import java.security.spec.AlgorithmParameterSpec;
 import java.security.SecureRandom;
 import java.util.Arrays;
+import sun.security.action.GetPropertyAction;
 
 /**
  * A common class for creating various KeyDerivation types.
@@ -51,25 +50,14 @@ import java.util.Arrays;
 public class KAKeyDerivation implements SSLKeyDerivation {
 
     // Algorithm used to derive TLS 1.3 shared secrets
-    private static final String t13KeyDerivationAlgorithm;
+    private static final String t13KeyDerivationAlgorithm = 
+        GetPropertyAction.privilegedGetProperty("jdk.tls.t13KeyDerivationAlgorithm", "Generic");
     private final String algorithmName;
     private final HandshakeContext context;
     private final PrivateKey localPrivateKey;
     private final PublicKey peerPublicKey;
     private final byte[] keyshare;
     private final Provider provider;
-
-    static {
-        @SuppressWarnings("removal")
-        String alg = AccessController.doPrivileged(
-                new PrivilegedAction<String>() {
-            @Override
-            public String run() {
-                return System.getProperty("jdk.tls.t13KeyDerivationAlgorithm", "Generic");
-            }
-        });
-        t13KeyDerivationAlgorithm = alg;
-    }
 
     // Constructor called by Key Agreement
     KAKeyDerivation(String algorithmName,
